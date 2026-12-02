@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "Sobre";
+}
+
+<h1>Sobre o Equinox Project</h1>
+<p class="lead">
+    O Equinox é um projeto open-source de referência, criado por Eduardo Pires, que mostra como montar uma aplicação .NET
+    com arquitetura bem organizada. Esta é uma versão de estudo, alterada com o Claude Code.
+</p>
+
+<h2 class="mt-4">Principais funcionalidades</h2>
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Clientes</h5>
+                <p class="card-text">
+                    Cadastro, edição, exclusão e consulta de clientes. Cada alteração fica registrada,
+                    e é possível ver o histórico completo de um cliente.
+                </p>
+                <a asp-area="" asp-controller="Customer" asp-action="Index" class="card-link">Ver a lista de clientes</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">API</h5>
+                <p class="card-text">
+                    Os mesmos casos de uso de clientes expostos por uma Web API protegida por autenticação,
+                    com documentação interativa no Swagger.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Identity</h5>
+                <p class="card-text">
+                    Registro e login de usuários. As permissões de cada usuário definem quem pode
+                    cadastrar, editar ou excluir clientes.
+                </p>
+                <a asp-area="Identity" asp-page="/Account/Login" class="card-link">Ir para o login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2>Como é construído</h2>
+<ul>
+    <li><strong>DDD</strong> — as regras de negócio ficam no domínio, separadas da interface e dos dados.</li>
+    <li><strong>CQRS com MediatR</strong> — comandos (que alteram dados) e consultas seguem caminhos separados.</li>
+    <li><strong>Validação com FluentValidation</strong> — os comandos são validados antes de chegar ao domínio.</li>
+    <li><strong>Event Sourcing</strong> — os eventos de cada alteração são guardados e formam o histórico dos clientes.</li>
+    <li><strong>EF Core</strong> — acesso a dados com Entity Framework Core.</li>
+</ul>
