@@ -1,30 +1,19 @@
 # Continuidade
 
-Atualizado em 03/12/2026, na branch `estudo/sobre-dotnet10`.
+Atualizado em 04/12/2026, na branch `net10`.
 
 ## Onde paramos
 
-A página de erro 500 do site (`Views/Shared/Error.cshtml`) foi traduzida e redesenhada:
+- **Migração para o .NET 10:** feita e commitada na branch `net10`. O resumo, os testes e as pendências estão em [migracao-net10.md](migracao-net10.md).
+- **Página de erro 500:** commitada em `6cbbcfe`, na branch `estudo/sobre-dotnet10`.
 
-- cartão "Algo deu errado";
-- mensagem "Não conseguimos concluir a sua solicitação. Tente de novo em instantes.";
-- "Código da requisição";
-- botão azul "Voltar para a página inicial".
+## O que ficou pendente, em ordem de prioridade
 
-As páginas 403 e 404 ficaram como eram, de propósito: a mudança foi pedida só para a 500.
-
-## O que ficou pendente
-
-1. **Commit da página 500**: as mudanças estão prontas, mas ainda não foram commitadas. Arquivos:
-   - `src/Equinox.UI.Web/Controllers/HomeController.cs`
-   - `src/Equinox.UI.Web/Models/ErrorViewModel.cs`
-   - `src/Equinox.UI.Web/Views/Shared/Error.cshtml`
-2. **Página 404**: ficou para depois. Ainda mostra o texto original em inglês ("Oops! Page not found."). Falta definir o que se quer dela.
-3. **Outros itens fora de commit** (no `git status`):
-   - `AGENTS.md` removido e já no stage;
-   - `CLAUDE.md`, `docs/arquitetura.md` e a pasta `.claude/` ainda não rastreados;
-   - `src/Equinox.UI.Web/EquinoxProject.db` (banco SQLite de Development) não rastreado. Avaliar se ele deve ir para o `.gitignore`.
+1. **Prioridade máxima: a API responde 500 nos endpoints de clientes.** O banco `Equinox` não existe no LocalDB. O sintoma, a causa e os comandos para resolver estão em [melhorias.md, item #13](melhorias.md#13-a-api-responde-500-em-todos-os-endpoints-de-clientes-banco-equinox-não-existe-no-localdb).
+2. **Licença do `Microsoft.Identity.Client.NativeInterop`:** é uma dependência indireta nova, com licença proprietária da Microsoft. É preciso decidir se ela fica ou se o projeto passa a referenciar o `Microsoft.Data.SqlClient` 7.1.x direto. Veja [migracao-net10.md](migracao-net10.md).
+3. **Página 404:** ficou para depois e ainda mostra o texto original em inglês ("Oops! Page not found."). Falta definir o que ela deve mostrar.
+4. **Itens adiados para depois da migração:** #3, #5 e #6 de [melhorias.md](melhorias.md).
 
 ## Próximo passo
 
-Revisar e commitar a página 500, num commit só com os três arquivos acima. Depois disso, definir o que a página 404 deve mostrar e implementar no mesmo padrão visual da 500.
+Resolver o item #13. Com a API parada, rodar os três `dotnet ef database update` documentados e conferir se `GET /customer` responde 200.

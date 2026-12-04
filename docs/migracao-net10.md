@@ -59,6 +59,8 @@ O perfil "Self Hosted" tinha `"dotnetRunMessages": "true"` (string) desde a migr
 - A ferramenta global `dotnet-ef` está na 9.0.4, e o runtime do EF é o 10.0.15. Ela funciona, mas avisa que está desatualizada.
 
 ## Pendências (fora do escopo da migração)
+- **Prioridade máxima:** a API responde 500 nos endpoints de clientes porque o banco `Equinox` não existe no LocalDB. O problema e a solução estão em [melhorias.md, item #13](melhorias.md#13-a-api-responde-500-em-todos-os-endpoints-de-clientes-banco-equinox-não-existe-no-localdb).
+- A dependência indireta `Microsoft.Identity.Client.NativeInterop` 0.20.6 entrou com o `Microsoft.Data.SqlClient` 6.1.7. Ela tem licença proprietária da Microsoft: é gratuita, mas não é open source. É preciso decidir se ela fica ou se o projeto passa a referenciar o `Microsoft.Data.SqlClient` 7.1.x direto, o que exige adicionar um pacote.
 - Os Dockerfiles do site e da API ainda usam as imagens `aspnet:6.0` e `sdk:6.0`. O usuário decidiu não mexer neles agora.
 - O pacote `Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation` está obsoleto no .NET 10 (ASPDEPR003). A versão subiu, mas o pacote não foi removido.
 - Os pacotes de terceiros ficaram nas versões antigas (NetDevPack 8.0.2, FluentValidation 11.11.0, Swashbuckle 8.1.0, xunit 2.9.3 etc.).

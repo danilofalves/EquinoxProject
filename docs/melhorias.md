@@ -8,10 +8,57 @@ A coluna **Padrão** marca o que mexe em CQRS, no bus ou no Identity (ver [CLAUD
 
 | Situação | Itens |
 |---|---|
+| **Prioridade máxima na próxima leva** | **#13** |
 | Aceitas e aplicadas | #1, #2 |
 | Adiadas para depois da migração de .NET | #3, #5, #6 |
 | Adiadas sem prazo | #4, #7, #8, #9 |
 | Recusadas | #10, #11, #12 |
+
+## Prioridade máxima: próxima leva de correções
+
+Este item vem **antes de todos os outros** na próxima leva.
+
+### #13: a API responde 500 em todos os endpoints de clientes (banco `Equinox` não existe no LocalDB)
+
+Encontrado em 04/12/2026, na branch `net10`, ao testar a API depois da [migração para o .NET 10](migracao-net10.md).
+
+**Sintoma.** A API sobe e o Swagger abre (https://localhost:5001/swagger), mas `GET /customer` responde **500**. No log:
+
+```
+fail: Microsoft.EntityFrameworkCore.Database.Connection[20004]
+      An error occurred using the connection to database 'Equinox' on server '(localdb)\mssqllocaldb'.
+System.InvalidOperationException: An exception has been raised that is likely due to a transient failure.
+      Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+ ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Cannot open database "Equinox" requested by the login. The login failed.
+   at Equinox.Infra.Data.Repository.CustomerRepository.GetAll() in CustomerRepository.cs:line 32
+   at Equinox.Application.Services.CustomerAppService.GetAll() in CustomerAppService.cs:line 26
+   at Equinox.Services.Api.Controllers.CustomerController.Get() in CustomerController.cs:line 24
+```
+
+**Causa.** O LocalDB `(localdb)\mssqllocaldb` está rodando e aceita a conexão, mas **o banco `Equinox` não existe nele**:
+- A API usa SQL Server LocalDB para clientes e event store mesmo em Development, e **não aplica migrations ao subir**. O site faz isso, mas no SQLite dele.
+- Por isso o banco só existe se alguém tiver rodado `dotnet ef database update` antes.
+- Não tem relação com a migração para o .NET 10: o erro é de banco inexistente ("Cannot open database"), não de conexão nem de driver.
+
+**O que não resolve.** O `EnableRetryOnFailure` sugerido pelo EF não resolve: a falha não é passageira, então as tentativas extras falham do mesmo jeito.
+
+**Como resolver.** Aplicar as migrations no LocalDB usando a API como projeto de inicialização, porque é ela que tem a connection string do LocalDB. **Pare a API antes**, senão o build do EF trava arquivos (MSB3027).
+
+```bash
+dotnet ef database update --context EquinoxContext         --project src/Equinox.Infra.Data                   --startup-project src/Equinox.Services.Api
+dotnet ef database update --context EventStoreSqlContext   --project src/Equinox.Infra.Data                   --startup-project src/Equinox.Services.Api
+dotnet ef database update --context EquinoxIdentityContext --project src/Equinox.Infra.CrossCutting.Identity --startup-project src/Equinox.Services.Api
+```
+
+**Como conferir.** Subir a API de novo (`dotnet run --project src/Equinox.Services.Api`) e chamar `GET /customer`. Deve responder 200 com uma lista vazia, porque o seed de clientes só existe no site.
+
+**Pontos em aberto para a correção:**
+- Decidir se basta documentar o passo acima (no README ou no CLAUDE.md) ou se a API deve aplicar as migrations ao subir em Development, como o site faz. A segunda opção muda código e precisa de aprovação.
+- A ferramenta global `dotnet-ef` está na 9.0.4, e o runtime do EF é o 10.0.15. Ela funciona com um aviso, mas atualizar evita surpresas.
+
+| Risco | Ganho | Padrão |
+|---|---|---|
+| Baixo: só cria bancos locais, sem mudar código | Alto: sem isso, nenhum endpoint de clientes da API funciona e a API não pode ser testada | — |
 
 ## Aceitas
 
