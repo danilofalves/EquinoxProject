@@ -31,7 +31,7 @@ dotnet ef migrations add <Nome> --context EquinoxContext --project src/Equinox.I
 ## Convenções
 
 - Textos da interface (views, mensagens, validações exibidas ao usuário) sempre em português.
-- Projetos em `net9.0` (CI usa SDK 9.0.x). Não mudar `TargetFramework`, mesmo que textos do site citem .NET 10.
+- Projetos em `net10.0` (CI usa SDK 10.0.x). Não mudar `TargetFramework` sem pedido explícito. A migração do 9 para o 10 está em `docs/migracao-net10.md`.
 - Mapeamento ViewModel ↔ Command é manual (`Application/Extensions`). Não usar AutoMapper nem MediatR, que foram removidos de propósito.
 - Handlers de comando e evento são registrados um a um em `NativeInjectorBootStrapper.cs`. Como não há varredura de assembly, um handler que não for registrado nunca é chamado.
 - Classes base (`Command`, `Event`, `Entity`, `CommandHandler`) vêm do pacote NetDevPack, não deste repositório.

@@ -1,6 +1,6 @@
 # Arquitetura do Equinox
 
-Guia de uma página para quem chega hoje no projeto. Tudo aqui foi conferido no código; cada afirmação sobre dependências ou pontos de entrada aponta o arquivo que a comprova. Os projetos têm como alvo **`net9.0`** (todos os `.csproj`, ex.: [Equinox.UI.Web.csproj:3](../src/Equinox.UI.Web/Equinox.UI.Web.csproj#L3)), e a CI usa o SDK 9.0.x ([dotnet-core.yml:19](../.github/workflows/dotnet-core.yml#L19)).
+Guia de uma página para quem chega hoje no projeto. Tudo aqui foi conferido no código; cada afirmação sobre dependências ou pontos de entrada aponta o arquivo que a comprova. Os projetos têm como alvo **`net10.0`** (todos os `.csproj`, ex.: [Equinox.UI.Web.csproj:3](../src/Equinox.UI.Web/Equinox.UI.Web.csproj#L3)), e a CI usa o SDK 10.0.x ([dotnet-core.yml:19](../.github/workflows/dotnet-core.yml#L19)).
 
 ## Projetos da solution
 
@@ -131,7 +131,7 @@ Cadastro de um cliente (`POST /customer-management/register-new`):
 ## O que eu ainda não sei
 
 - **Senha do usuário de seed**: o seed grava só o hash ([DbMigrationHelpers.cs:58](../src/Equinox.UI.Web/Configurations/DbMigrationHelpers.cs#L58)); a senha em texto não aparece no repositório.
-- **Versão do .NET**: o AGENTS.md fala em ".NET 10" ([AGENTS.md:3](../AGENTS.md#L3)), mas manda instalar `dotnet-sdk-9.0` ([AGENTS.md:27](../AGENTS.md#L27)). O README cita "ASP.NET 10 / EF Core 10" ([README.md:29-33](../README.md#L29-L33)). O código é `net9.0` com pacotes 9.0.3. A versão confirmada pelo código é a **9**; não sei se a migração para a 10 está planejada.
+- **Versão do .NET**: o código é `net10.0`, com pacotes Microsoft na 10.0.15, e o README cita "ASP.NET 10 / EF Core 10" ([README.md:29-33](../README.md#L29-L33)). A migração do 9 para o 10 está registrada em [migracao-net10.md](migracao-net10.md).
 - **API em Development**: o Identity da API usa `UseSqlite` em Development ([AspNetIdentityConfig.cs:42-46](../src/Equinox.Infra.CrossCutting.Identity/Configuration/AspNetIdentityConfig.cs#L42-L46)), mas a connection string da API nesse ambiente é de SQL Server LocalDB, e os outros dois contextos usam SQL Server. Não executei a API para ver se isso falha. E como a API não roda migrations, não sei quem cria o banco dela.
 - **Dois caminhos de login na API**: além de `/account/enter` (JWT próprio), `MapIdentityApi` expõe `/login`, `/register` etc., que o Swagger esconde ([SwaggerConfig.cs:50-77](../src/Equinox.Services.Api/Configurations/SwaggerConfig.cs#L50-L77)). Não confirmei se o token emitido por `/login` passa pela validação JwtBearer, nem se esse caminho é intencional.
 - **Consistência entre as gravações**: o evento é salvo no `StoredEvent` com `SaveChanges` próprio, antes do `SaveChanges` do cliente. Pelo código, se a gravação do cliente falhar, o evento já estará salvo, mas não testei esse cenário. A classe-base `CommandHandler.Commit` vem do pacote NetDevPack e não está no repositório.
