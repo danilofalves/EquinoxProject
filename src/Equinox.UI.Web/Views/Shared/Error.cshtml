@@ -1,18 +1,31 @@
 ﻿@model Equinox.UI.Web.Models.ErrorViewModel
 @{
-    ViewData["Title"] = "Oops! An error has occurred!";
+    var isServerError = Model == null || Model.ErrorCode == 500;
+    ViewData["Title"] = isServerError ? "Algo deu errado" : "Oops! An error has occurred!";
 }
 
-@{
-    if (Model == null)
-    {
-    <div>
-        <h2>Oops! An error has occurred, but don't worry. Our time will be reviewed and we will correct it soon!</h2>
+@if (isServerError)
+{
+    <div class="row justify-content-center my-5 py-5">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm text-center">
+                <div class="card-body p-5">
+                    <h1 class="h2 font-weight-bold mb-3">Algo deu errado</h1>
+                    <p class="lead mb-4">Não conseguimos concluir a sua solicitação. Tente de novo em instantes.</p>
+
+                    @if (!string.IsNullOrEmpty(Model?.RequestId))
+                    {
+                        <p class="small text-muted text-break mb-4">Código da requisição: @Model.RequestId</p>
+                    }
+
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Voltar para a página inicial</a>
+                </div>
+            </div>
+        </div>
     </div>
-    }
-    else
-    {
+}
+else
+{
     <h1>@Html.Raw(Model.Title)</h1>
     <h2 class="text-danger">@Html.Raw(Model.Message)</h2>
-    }
 }
